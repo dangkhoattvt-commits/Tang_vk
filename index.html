@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Văn Dũng tặng Ngọc Thúy</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #000;
+        overflow: hidden;
+      }
+
+      canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      .content {
+        position: absolute;
+        /* Đẩy xuống 55% để chữ nằm hẳn dưới đáy trái tim */
+        top: 55%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 10;
+        text-align: center;
+        pointer-events: none;
+        width: 100%;
+      }
+
+      h1 {
+  font-family: "Dancing Script", cursive;
+  color: #ffffff;
+  font-size: 30px !important; /* Dùng px và thêm !important để ưu tiên cao nhất */
+  margin: 0;
+  line-height: 1.1; /* Tăng dòng lên một chút để tên không bị dính vào nhau */
+  text-shadow: 0 0 15px #ff4d6d, 0 0 30px #ff0033;
+  animation: pulse 1.5s infinite ease-in-out;
+}
+
+
+      .forever {
+        font-family: "Dancing Script", cursive;
+        color: #ffd700;
+        font-size: 1.5rem;
+        /* Điều chỉnh lại margin để chữ forever không bị quá xa */
+        margin-top: 140px;
+        text-shadow: 0 0 10px #ffd700;
+        opacity: 0.9;
+      }
+
+      @keyframes pulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      @media (max-width: 600px) {
+        h1 {
+          font-size: 1.4rem;
+        }
+        .forever {
+          margin-top: 100px;
+          font-size: 1.1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="heartCanvas"></canvas>
+
+    <div class="content">
+      <h1>
+        Văn Dũng <br />
+        <span style="font-size: 0.7em">yêu</span> <br />
+        Ngọc Thúy
+      </h1>
+      <div class="forever">forever forever</div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("heartCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let width, height;
+      let particles = [];
+      let stars = [];
+
+      function init() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        particles = [];
+        stars = [];
+        for (let i = 0; i < 20; i++) createStar();
+      }
+
+      function createStar() {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          len: Math.random() * 80 + 20,
+          speed: Math.random() * 15 + 5,
+        });
+      }
+
+      function pointOnHeart(t) {
+        return {
+          x: 160 * Math.pow(Math.sin(t), 3),
+          y: -(
+            130 * Math.cos(t) -
+            50 * Math.cos(2 * t) -
+            20 * Math.cos(3 * t) -
+            10 * Math.cos(4 * t) +
+            25
+          ),
+        };
+      }
+
+      function draw() {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.15)";
+        ctx.fillRect(0, 0, width, height);
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.6)";
+        ctx.lineWidth = 2;
+        stars.forEach((s, index) => {
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x + s.len, s.y + s.len);
+          ctx.stroke();
+          s.x += s.speed;
+          s.y += s.speed;
+          if (s.x > width || s.y > height) {
+            stars[index] = {
+              x: Math.random() * width - 200,
+              y: -100,
+              len: Math.random() * 80 + 20,
+              speed: Math.random() * 15 + 5,
+            };
+          }
+        });
+
+        let pulse = 1 + Math.sin(Date.now() * 0.003) * 0.1;
+        let grad = ctx.createRadialGradient(
+          width / 2,
+          height / 2,
+          0,
+          width / 2,
+          height / 2,
+          250 * pulse
+        );
+        grad.addColorStop(0, "rgba(255, 20, 147, 0.3)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        for (let i = 0; i < 2; i++) {
+          let t = Math.random() * Math.PI * 2;
+          let p = pointOnHeart(t);
+          particles.push({
+            x: width / 2,
+            y: height / 2,
+            targetX: width / 2 + p.x * pulse,
+            targetY: height / 2 + p.y * pulse,
+            alpha: 1,
+            size: Math.random() * 2 + 1,
+          });
+        }
+
+        particles.forEach((p, index) => {
+          p.x += (p.targetX - p.x) * 0.08;
+          p.y += (p.targetY - p.y) * 0.08;
+          p.alpha -= 0.005;
+
+          if (p.alpha <= 0) {
+            particles.splice(index, 1);
+          } else {
+            ctx.fillStyle = `rgba(255, 77, 109, ${p.alpha})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        for (let i = 0; i < 1; i++) {
+          let t = Math.random() * Math.PI * 2;
+          let p = pointOnHeart(t);
+          particles.push({
+            x: width * 0.8,
+            y: height * 0.7,
+            targetX: width * 0.8 + p.x * 0.4,
+            targetY: height * 0.7 + p.y * 0.4,
+            alpha: 0.8,
+            size: 1,
+          });
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      window.addEventListener("resize", init);
+      init();
+      draw();
+    </script>
+  </body>
+</html>
